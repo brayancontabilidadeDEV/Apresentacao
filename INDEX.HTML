@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precificação Inteligente para MEI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2a3a8c, #3a4aac);
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.7s ease-in-out;
+            transform: translateX(100%);
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide.active {
+            transform: translateX(0);
+        }
+
+        .slide.previous {
+            transform: translateX(-100%);
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: #2a3a8c;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide-content {
+            max-width: 900px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .slide-title {
+            color: #1a2a6c;
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 4px solid #4CAF50;
+            padding-bottom: 15px;
+        }
+
+        .slide-subtitle {
+            color: #2a3a8c;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .slide-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #444;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-left: 6px solid #4CAF50;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .list-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .list-item {
+            flex: 1 1 300px;
+            background: #f0f5ff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+
+        .list-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .list-title {
+            color: #1a2a6c;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.5rem;
+            color: #4CAF50;
+        }
+
+        .pillar-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .pillar {
+            flex: 1 1 250px;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .pillar-title {
+            color: #1a2a6c;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #FF9800;
+        }
+
+        .error-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 10px;
+            border-left: 5px solid #f44336;
+        }
+
+        .error-icon {
+            color: #f44336;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            margin-top: 3px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .check-icon {
+            color: #4CAF50;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 10px;
+        }
+
+        .benefit-icon {
+            color: #2196F3;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:hover {
+            background: #2a3a8c;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: #4CAF50;
+            transition: width 0.3s;
+            z-index: 101;
+        }
+
+        .presentation-title {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .presentation-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 20px;
+            }
+            
+            .slide-title {
+                font-size: 2rem;
+            }
+            
+            .slide-subtitle {
+                font-size: 1.5rem;
+            }
+            
+            .slide-text {
+                font-size: 1.1rem;
+            }
+            
+            .navigation {
+                bottom: 15px;
+            }
+            
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">
+        <i class="fas fa-chart-line"></i> Consultoria MEI
+    </div>
+    
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="slides-container" id="slidesContainer">
+        <!-- Slide 1 -->
+        <div class="slide active" id="slide1">
+            <div class="slide-number">1</div>
+            <div class="slide-content">
+                <h1 class="slide-title">PRECIFICAÇÃO INTELIGENTE<br>para Microempreendedores Individuais</h1>
+                <div class="highlight-box">
+                    <p class="slide-text" style="text-align: center; font-size: 1.5rem;">
+                        Um guia prático para precificar com confiança e lucratividade
+                    </p>
+                </div>
+                <div style="text-align: center; margin-top: 40px;">
+                    <p class="slide-text">
+                        <strong>Apresentação preparada por:</strong><br>
+                        <span style="color: #1a2a6c; font-size: 1.8rem;">[Brayan Contabilidade] | Consultor</span>
+                    </p>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="font-style: italic; color: #666;">
+                        Use as setas do teclado ou os botões abaixo para navegar
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide" id="slide2">
+            <div class="slide-number">2</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Objetivo desta Apresentação</h2>
+                <div class="highlight-box">
+                    <p class="slide-text">
+                        O que vamos conquistar juntos hoje:
+                    </p>
+                </div>
+                
+                <div class="list-container">
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-bullseye icon"></i> Entender</h3>
+                        <p>Os fundamentos da precificação para MEI</p>
+                    </div>
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-search-dollar icon"></i> Identificar</h3>
+                        <p>Os custos reais do seu negócio</p>
+                    </div>
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-exclamation-triangle icon"></i> Evitar</h3>
+                        <p>Os erros mais comuns na formação de preços</p>
+                    </div>
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-rocket icon"></i> Preparar</h3>
+                        <p>Para uma precificação estratégica e lucrativa</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="background: #e8f5e9;">
+                    <p class="slide-text" style="text-align: center; font-style: italic;">
+                        "Precificar corretamente não é um gasto, é um investimento na sustentabilidade do seu negócio"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide" id="slide3">
+            <div class="slide-number">3</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">O MEI e a Importância da Precificação</h2>
+                
+                <div class="list-container">
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-check-circle icon" style="color: #4CAF50;"></i> Vantagens do MEI</h3>
+                        <p><strong>Simples</strong> de abrir e manter</p>
+                        <p><strong>Baixa burocracia</strong></p>
+                        <p><strong>Faturamento máximo:</strong> R$ 81.000/ano</p>
+                        <p><strong>Pagamento mensal (DAS):</strong> Aprox. R$ 70-80</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-chart-line icon" style="color: #FF9800;"></i> Por que precificar corretamente?</h3>
+                        <div class="benefit-item">
+                            <i class="fas fa-exclamation-circle benefit-icon"></i>
+                            <span>Evita "prejuízos invisíveis"</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-hand-holding-usd benefit-icon"></i>
+                            <span>Garante remuneração justa pelo seu trabalho</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-seedling benefit-icon"></i>
+                            <span>Permite planejamento e crescimento sustentável</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-crown benefit-icon"></i>
+                            <span>Diferencia seu negócio no mercado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide" id="slide4">
+            <div class="slide-number">4</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Os 3 Pilares da Precificação Inteligente</h2>
+                
+                <div class="pillar-container">
+                    <div class="pillar">
+                        <h3 class="pillar-title">PILAR 1: CUSTOS</h3>
+                        <p><strong>O que você gasta</strong></p>
+                        <ul style="text-align: left; padding-left: 20px; margin-top: 15px;">
+                            <li>Custo direto da mercadoria/matéria-prima</li>
+                            <li>Custos operacionais (embalagem, transporte, energia)</li>
+                            <li>Custos MEI (DAS, taxas, impostos)</li>
+                            <li>Seu pró-labore (seu salário!)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="pillar">
+                        <h3 class="pillar-title">PILAR 2: CONCORRÊNCIA</h3>
+                        <p><strong>O que o mercado pratica</strong></p>
+                        <ul style="text-align: left; padding-left: 20px; margin-top: 15px;">
+                            <li>Pesquisa de preços no mercado</li>
+                            <li>Posicionamento desejado (mais barato, médio, premium)</li>
+                            <li>Diferenciais que justificam preços</li>
+                            <li>Conhecimento do público-alvo</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="pillar">
+                        <h3 class="pillar-title">PILAR 3: VALOR PERCEBIDO</h3>
+                        <p><strong>O que o cliente está disposto a pagar</strong></p>
+                        <ul style="text-align: left; padding-left: 20px; margin-top: 15px;">
+                            <li>Qualidade do produto/serviço</li>
+                            <li>Experiência do cliente</li>
+                            <li>Conveniência e atendimento</li>
+                            <li>Marca e reputação</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <p class="slide-text" style="text-align: center;">
+                        <strong>Precificação inteligente = equilíbrio entre os 3 pilares</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide" id="slide5">
+            <div class="slide-number">5</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Os Erros Mais Comuns que Vamos Evitar</h2>
+                
+                <div class="error-item">
+                    <i class="fas fa-times-circle error-icon"></i>
+                    <div>
+                        <h3 style="color: #f44336; margin-bottom: 5px;">"Preço da concorrência + um pouco a menos"</h3>
+                        <p>Pode levar a prejuízo se seus custos forem diferentes da concorrência.</p>
+                    </div>
+                </div>
+                
+                <div class="error-item">
+                    <i class="fas fa-times-circle error-icon"></i>
+                    <div>
+                        <h3 style="color: #f44336; margin-bottom: 5px;">"Custo × 2" automaticamente</h3>
+                        <p>Não considera despesas variáveis e fixas específicas do seu negócio.</p>
+                    </div>
+                </div>
+                
+                <div class="error-item">
+                    <i class="fas fa-times-circle error-icon"></i>
+                    <div>
+                        <h3 style="color: #f44336; margin-bottom: 5px;">"Acho que está bom por esse valor"</h3>
+                        <p>Precificação por intuição sem dados reais, baseada apenas no "feeling".</p>
+                    </div>
+                </div>
+                
+                <div class="error-item">
+                    <i class="fas fa-times-circle error-icon"></i>
+                    <div>
+                        <h3 style="color: #f44336; margin-bottom: 5px;">Esquecer de incluir SEU TRABALHO como custo</h3>
+                        <p>Você não é mão de obra gratuita! Seu tempo e expertise têm valor.</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 30px; background: #fff3e0;">
+                    <p class="slide-text" style="text-align: center;">
+                        <strong>Vamos transformar esses erros em oportunidades de precificação inteligente!</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide" id="slide6">
+            <div class="slide-number">6</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Como Nossa Consultoria Funcionará</h2>
+                
+                <div class="list-container">
+                    <div class="list-item">
+                        <h3 class="list-title">1. DIAGNÓSTICO COMPLETO</h3>
+                        <p>Análise de todos os custos (visíveis e invisíveis)</p>
+                        <p>Entendimento do seu processo produtivo</p>
+                        <p>Definição do seu pró-labore desejado</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">2. ESTRATÉGIA DE MERCADO</h3>
+                        <p>Posicionamento ideal para seu negócio</p>
+                        <p>Análise da concorrência</p>
+                        <p>Identificação de diferenciais</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">3. CÁLCULOS PRECISOS</h3>
+                        <p>Métodos adequados ao seu tipo de negócio</p>
+                        <p>Margens de lucro realistas</p>
+                        <p>Preços por canal de venda (se aplicável)</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">4. FERRAMENTAS PRÁTICAS</h3>
+                        <p>Planilhas personalizadas</p>
+                        <p>Indicadores de acompanhamento</p>
+                        <p>Revisão periódica</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 20px;">
+                    <p class="slide-text" style="text-align: center;">
+                        Trabalharemos juntos em cada etapa para garantir que seus preços reflitam o valor do seu trabalho!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide" id="slide7">
+            <div class="slide-number">7</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">O que Precisarei de Você</h2>
+                
+                <p class="slide-text" style="text-align: center; margin-bottom: 30px;">
+                    Para começarmos bem, preciso que reúna estas informações:
+                </p>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-clipboard-list check-icon"></i>
+                    <span>Lista de fornecedores e preços pagos</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-file-invoice-dollar check-icon"></i>
+                    <span>Custos mensais fixos (aluguel, internet, etc.)</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-box check-icon"></i>
+                    <span>Custos por produto (embalagem, transporte unitário)</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-clock check-icon"></i>
+                    <span>Horas trabalhadas por produto/serviço</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-tags check-icon"></i>
+                    <span>Preços praticados atualmente</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-chart-bar check-icon"></i>
+                    <span>Preços da concorrência direta</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <i class="fas fa-bullseye check-icon"></i>
+                    <span>Expectativa de lucro/faturamento</span>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <p class="slide-text" style="text-align: center;">
+                        <strong>Não se preocupe!</strong> Vou ajudar você a organizar todas essas informações.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8 -->
+        <div class="slide" id="slide8">
+            <div class="slide-number">8</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Benefícios de Fazer Isso Juntos</h2>
+                
+                <div class="list-container">
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-eye icon"></i> Clareza financeira</h3>
+                        <p>Saber exatamente onde cada real vai e como otimizar seus recursos.</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-shield-alt icon"></i> Segurança</h3>
+                        <p>Preços que cobrem todos os custos e ainda geram lucro consistente.</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-trophy icon"></i> Competitividade</h3>
+                        <p>Preços justos e estratégicos que destacam seu negócio no mercado.</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title"><i class="fas fa-chart-line icon"></i> Crescimento planejado</h3>
+                        <p>Base sólida para expandir seu negócio de forma sustentável.</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 30px; background: #e8f5e9;">
+                    <p class="slide-text" style="text-align: center; font-size: 1.4rem;">
+                        <strong>Resultado:</strong> Mais confiança, mais lucro e um negócio mais valorizado!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9 -->
+        <div class="slide" id="slide9">
+            <div class="slide-number">9</div>
+            <div class="slide-content">
+                <h2 class="slide-subtitle">Próximos Passos</h2>
+                
+                <div class="list-container">
+                    <div class="list-item">
+                        <h3 class="list-title">1. Reunião inicial</h3>
+                        <p>Apresentação deste material e alinhamento de expectativas</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">2. Coleta de dados</h3>
+                        <p>Você reúne as informações necessárias (com minha ajuda)</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">3. Análise detalhada</h3>
+                        <p>Faço os cálculos e preparo propostas estratégicas</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">4. Apresentação dos resultados</h3>
+                        <p>Com estratégias e recomendações personalizadas</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">5. Implementação</h3>
+                        <p>Colocamos o plano em prática juntos</p>
+                    </div>
+                    
+                    <div class="list-item">
+                        <h3 class="list-title">6. Acompanhamento</h3>
+                        <p>Revisão periódica e ajustes conforme necessário</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <p class="slide-text" style="text-align: center;">
+                        <strong>Vamos começar?</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10 -->
+        <div class="slide" id="slide10">
+            <div class="slide-number">10</div>
+            <div class="slide-content">
+                <h2 class="slide-title">Vamos Transformar sua Precificação!</h2>
+                
+                <div class="highlight-box" style="text-align: center; padding: 40px;">
+                    <p class="slide-text" style="font-size: 1.5rem; margin-bottom: 20px;">
+                        Agora você tem uma visão clara do processo e dos benefícios de uma precificação inteligente.
+                    </p>
+                    
+                    <p class="slide-text" style="font-size: 1.5rem;">
+                        Estou pronto para ajudar você a construir preços que valorizem seu trabalho e garantam a sustentabilidade do seu negócio.
+                    </p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <h3 class="slide-subtitle">Perguntas para reflexão:</h3>
+                    
+                    <div class="list-item" style="max-width: 800px; margin: 20px auto;">
+                        <p><strong>1.</strong> Qual valor você acredita que seu produto/serviço realmente tem?</p>
+                        <p><strong>2.</strong> Quanto você precisa ganhar por mês para valer a pena continuar?</p>
+                        <p><strong>3.</strong> Onde você quer estar com seu negócio em 1 ano?</p>
+                    </div>
+                </div>
+                
+                <div class="highlight-box" style="margin-top: 40px; background: #1a2a6c; color: white;">
+                    <p class="slide-text" style="text-align: center; font-size: 1.8rem;">
+                        Vamos juntos na jornada da precificação inteligente!
+                    </p>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="font-size: 1.2rem; color: #666;">
+                        Entre em contato para agendarmos nossa primeira reunião
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn">
+            <i class="fas fa-arrow-left"></i> Anterior
+        </button>
+        
+        <button class="nav-btn" id="nextBtn">
+            Próximo <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+    
+    <div class="presentation-title">
+        <h1>Precificação para MEI</h1>
+        <p>Use as setas ← → do teclado para navegar | Slide <span id="currentSlide">1</span>/<span id="totalSlides">10</span></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBar = document.getElementById('progressBar');
+            const currentSlideSpan = document.getElementById('currentSlide');
+            const totalSlidesSpan = document.getElementById('totalSlides');
+            
+            let currentSlideIndex = 0;
+            const totalSlides = slides.length;
+            
+            totalSlidesSpan.textContent = totalSlides;
+            
+            function updateSlide() {
+                // Remove active class from all slides
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active', 'previous');
+                    
+                    if (index === currentSlideIndex) {
+                        slide.classList.add('active');
+                    } else if (index < currentSlideIndex) {
+                        slide.classList.add('previous');
+                    }
+                });
+                
+                // Update progress bar
+                const progress = ((currentSlideIndex + 1) / totalSlides) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                // Update current slide number
+                currentSlideSpan.textContent = currentSlideIndex + 1;
+                
+                // Update button states
+                prevBtn.disabled = currentSlideIndex === 0;
+                nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+                
+                // Add visual feedback for disabled buttons
+                if (prevBtn.disabled) {
+                    prevBtn.style.opacity = '0.6';
+                    prevBtn.style.cursor = 'not-allowed';
+                } else {
+                    prevBtn.style.opacity = '1';
+                    prevBtn.style.cursor = 'pointer';
+                }
+                
+                if (nextBtn.disabled) {
+                    nextBtn.style.opacity = '0.6';
+                    nextBtn.style.cursor = 'not-allowed';
+                } else {
+                    nextBtn.style.opacity = '1';
+                    nextBtn.style.cursor = 'pointer';
+                }
+            }
+            
+            function goToNextSlide() {
+                if (currentSlideIndex < totalSlides - 1) {
+                    currentSlideIndex++;
+                    updateSlide();
+                }
+            }
+            
+            function goToPrevSlide() {
+                if (currentSlideIndex > 0) {
+                    currentSlideIndex--;
+                    updateSlide();
+                }
+            }
+            
+            // Event listeners for buttons
+            nextBtn.addEventListener('click', goToNextSlide);
+            prevBtn.addEventListener('click', goToPrevSlide);
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    goToNextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    goToPrevSlide();
+                }
+            });
+            
+            // Initialize the presentation
+            updateSlide();
+            
+            // Add click event to slides for navigation (optional)
+            document.addEventListener('click', function(e) {
+                // If click is on the right half of the screen, go next
+                if (e.clientX > window.innerWidth / 2 && !e.target.closest('.nav-btn')) {
+                    goToNextSlide();
+                }
+                // If click is on the left half of the screen, go previous
+                else if (e.clientX <= window.innerWidth / 2 && !e.target.closest('.nav-btn')) {
+                    goToPrevSlide();
+                }
+            });
+            
+            // Touch swipe support for mobile devices
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                
+                if (touchEndX < touchStartX - swipeThreshold) {
+                    // Swipe left - next slide
+                    goToNextSlide();
+                }
+                
+                if (touchEndX > touchStartX + swipeThreshold) {
+                    // Swipe right - previous slide
+                    goToPrevSlide();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
